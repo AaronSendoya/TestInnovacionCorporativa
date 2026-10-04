@@ -13,18 +13,23 @@ const PALETA_ACENTOS = [
 
 const PASOS_PROCESO = [
   {
-    numero: "01",
+    numero: "0",
+    titulo: "Identifica quién responde",
+    descripcion: "Lo responde un tomador de decisiones de la empresa.",
+  },
+  {
+    numero: "1",
     titulo: "Responde el cuestionario",
     descripcion: "En 10 minutos responde las 18 preguntas.",
   },
   {
-    numero: "02",
+    numero: "2",
     titulo: "Recibe un diagnóstico de la empresa",
     descripcion:
       "El documento incluye score de madurez, arquetipo de innovación y perfil por dimensión.",
   },
   {
-    numero: "03",
+    numero: "3",
     titulo: "Activa un plan de acción",
     descripcion: "Identifica acciones concretas para desplegarlas.",
   },
@@ -133,20 +138,13 @@ export default function Home() {
 
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 py-20 sm:py-28 md:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:py-32">
           <div className="flex flex-col gap-7">
-            <span
-              className="animate-entrada text-xs font-bold uppercase tracking-[0.14em] text-gris-medio"
-              style={{ animationDelay: "0ms" }}
-            >
-              Diagnóstico de innovación corporativa
-            </span>
-
             <h1
               className="animate-entrada font-heading text-4xl leading-[1.1] tracking-tight text-gris-oscuro sm:text-5xl sm:leading-[1.05] lg:text-6xl lg:leading-[1.03]"
               style={{ animationDelay: "80ms" }}
             >
-              Claridad absoluta para dar el siguiente{" "}
+              Diagnóstico de{" "}
               <span className="underline decoration-rojo-brillante decoration-4 underline-offset-8">
-                gran salto corporativo
+                innovación corporativa
               </span>
             </h1>
 
@@ -154,7 +152,8 @@ export default function Home() {
               className="animate-entrada max-w-md text-lg leading-relaxed text-gris-medio"
               style={{ animationDelay: "160ms" }}
             >
-              Una visión clara para identificar oportunidades y tomar decisiones
+              Una herramienta valiosa para identificar oportunidades y tomar
+              decisiones sobre proyectos de innovación
             </p>
 
             <div
@@ -199,7 +198,9 @@ export default function Home() {
 
                 <div className="flex flex-col">
                   {PASOS_PROCESO.map((paso, indice) => {
-                    const acento = PALETA_ACENTOS[indice % PALETA_ACENTOS.length];
+                    // Desfase para que los pasos 01-03 conserven sus colores
+                    const acento =
+                      PALETA_ACENTOS[(indice + 3) % PALETA_ACENTOS.length];
                     return (
                       <div
                         key={paso.numero}
