@@ -6,7 +6,7 @@
   --font-body: "Gotham Medium", var(--font-manrope), sans-serif;
 }
 
-/* Archivos pendientes de agregar en public/fonts/ */
+/* Archivos de fuente previstos en public/fonts/. Si no existen, se utilizan los fallbacks. */
 @font-face {
   font-family: "Road Radio";
   src: url("/fonts/RoadRadio-Regular.woff2") format("woff2");
@@ -22,8 +22,12 @@
 }
 
 :root {
-  --background: #F2F3EE;
+  --background: #f2f3ee;
   --foreground: #425051;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -58,12 +62,6 @@ h6 {
   animation: paso-entrada 0.22s ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-paso-entrada {
-    animation: none;
-  }
-}
-
 @keyframes flotar {
   0%,
   100% {
@@ -76,12 +74,6 @@ h6 {
 
 .animate-flotar {
   animation: flotar 4.5s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-flotar {
-    animation: none;
-  }
 }
 
 @keyframes entrada-suave {
@@ -99,12 +91,6 @@ h6 {
   animation: entrada-suave 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-entrada {
-    animation: none;
-  }
-}
-
 @keyframes flotar-suave {
   0%,
   100% {
@@ -117,12 +103,6 @@ h6 {
 
 .animate-flotar-suave {
   animation: flotar-suave 6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-flotar-suave {
-    animation: none;
-  }
 }
 
 @keyframes pulso-suave {
@@ -139,12 +119,6 @@ h6 {
   animation: pulso-suave 3s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-pulso {
-    animation: none;
-  }
-}
-
 @keyframes girar-lento {
   from {
     transform: rotate(0deg);
@@ -158,12 +132,354 @@ h6 {
   animation: girar-lento 90s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-girar-lento {
-    animation: none;
+/* -------------------------------------------------------------------------- */
+/* Corporate Innovation Pista8 — estilos limitados a la landing pública.       */
+/* -------------------------------------------------------------------------- */
+
+.pista8-landing {
+  --pista8-ink: #08090b;
+  --pista8-panel: #17191b;
+  --pista8-orange: #ff4d12;
+  --pista8-orange-light: #ff812b;
+  --pista8-paper: #f3f2ee;
+  --pista8-muted: #a8aead;
+  --pista8-text-on-light: #353d3e;
+  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+  scroll-behavior: smooth;
+  background: var(--pista8-paper);
+  color: var(--pista8-text-on-light);
+}
+
+.pista8-landing .font-heading {
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+}
+
+.pista8-landing .pista8-display-title {
+  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.pista8-hero {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: max(760px, 100svh);
+  height: 100svh;
+  max-height: 1100px;
+  overflow: hidden;
+  background-color: var(--pista8-ink);
+  background-image: url("/media/pista8-runway-poster.webp");
+  background-position: center 56%;
+  background-size: cover;
+}
+
+.pista8-hero-video {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+  opacity: 1;
+  background: var(--pista8-ink);
+}
+
+.pista8-hero-scrim {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 11, 0.94) 0%,
+      rgba(8, 9, 11, 0.78) 27%,
+      rgba(8, 9, 11, 0.42) 55%,
+      rgba(8, 9, 11, 0.08) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(8, 9, 11, 0.83) 0%,
+      rgba(8, 9, 11, 0.08) 43%,
+      rgba(8, 9, 11, 0.14) 100%
+    );
+}
+
+.pista8-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.pista8-nav-link {
+  position: relative;
+  color: rgba(243, 242, 238, 0.88);
+  transition: color 180ms ease;
+}
+
+.pista8-nav-link::after {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 1px;
+  background: var(--pista8-orange-light);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.pista8-nav-link:hover,
+.pista8-nav-link:focus-visible {
+  color: var(--pista8-paper);
+}
+
+.pista8-nav-link:hover::after,
+.pista8-nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.pista8-hero-cta {
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.pista8-hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(255, 77, 18, 0.26);
+}
+
+.pista8-hero-cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* La navegación móvil mantiene el foco en la identidad oscura/naranja. */
+.pista8-mobile-menu {
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(255, 77, 18, 0.12), transparent 34%),
+    #08090b;
+}
+
+/* Secciones claras: el naranja se reserva para acentos, no para texto pequeño. */
+.pista8-section-light {
+  background: var(--pista8-paper);
+  color: var(--pista8-text-on-light);
+}
+
+.pista8-section-dark {
+  background: var(--pista8-panel);
+  color: var(--pista8-paper);
+}
+
+.pista8-eyebrow {
+  color: #c83e13;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sistema de revelado y microinteracciones (opacity + transform).             */
+/* -------------------------------------------------------------------------- */
+
+.pista8-reveal {
+  transition-property: opacity, transform;
+  transition-duration: 700ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+/* Línea de conexión del proceso: se descubre de izquierda a derecha. */
+.pista8-process-line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 2px;
+  background: linear-gradient(90deg, #ff4d12 0%, #ff812b 100%);
+}
+
+/* Tarjeta de proceso: elevación y acento sutiles al pasar el cursor. */
+.pista8-process-card {
+  transition:
+    transform 260ms ease,
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.pista8-process-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--pista8-orange-light);
+  box-shadow: 0 18px 36px -24px rgba(8, 9, 11, 0.45);
+}
+
+/* Bloque conceptual: barra naranja que se descubre y brillo ambiental. */
+.pista8-concept-block {
+  background-image: radial-gradient(
+    ellipse 60% 140% at 14% 50%,
+    rgba(255, 77, 18, 0.1),
+    transparent 62%
+  );
+}
+
+.pista8-concept-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #ff4d12, #ff812b);
+}
+
+/* Fila de dimensión: acento naranja sutil al pasar el cursor. */
+.pista8-dimension-row {
+  transition: background-color 260ms ease;
+}
+
+.pista8-dimension-row:hover {
+  background: rgba(255, 129, 43, 0.06);
+}
+
+.pista8-dimension-letter {
+  transition: color 260ms ease;
+}
+
+.pista8-dimension-row:hover .pista8-dimension-letter {
+  color: #ffb07a;
+}
+
+/* CTA final: fondo ambiental discreto. */
+.pista8-cta-section {
+  background-image: radial-gradient(
+    ellipse 42% 130% at 88% 50%,
+    rgba(255, 77, 18, 0.08),
+    transparent 70%
+  );
+}
+
+/* Footer corporativo: enlaces con subrayado animado y hover elegante. */
+.pista8-footer-link {
+  position: relative;
+  display: inline-block;
+  color: var(--pista8-muted);
+  transition: color 200ms ease;
+}
+
+.pista8-footer-link::after {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 1px;
+  background: var(--pista8-orange-light);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+
+.pista8-footer-link:hover,
+.pista8-footer-link:focus-visible {
+  color: var(--pista8-paper);
+}
+
+.pista8-footer-link:hover::after,
+.pista8-footer-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 1023px) {
+  .pista8-hero {
+    background-position: 42% 56%;
+  }
+
+  .pista8-hero-video {
+    object-position: 42% 56%;
+  }
+
+  .pista8-hero-content > div {
+    max-width: 460px;
   }
 }
 
-html {
-  scroll-behavior: smooth;
+@media (max-width: 639px) {
+  .pista8-hero {
+    height: auto;
+    min-height: max(800px, 100svh);
+    max-height: none;
+    background-position: 38% center;
+  }
+
+  .pista8-hero-video {
+    object-position: 38% center;
+  }
+
+  .pista8-hero-content {
+    padding-top: 142px;
+    padding-bottom: 112px;
+  }
+
+  .pista8-hero-content > div {
+    max-width: 420px;
+  }
+
+  .pista8-hero-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(8, 9, 11, 0.2) 0%,
+        rgba(8, 9, 11, 0.48) 29%,
+        rgba(8, 9, 11, 0.95) 81%,
+        #08090b 100%
+      ),
+      linear-gradient(90deg, rgba(8, 9, 11, 0.38), rgba(8, 9, 11, 0.04));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pista8-hero-cta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .pista8-landing {
+    scroll-behavior: auto !important;
+  }
+
+  .animate-paso-entrada,
+  .animate-flotar,
+  .animate-entrada,
+  .animate-flotar-suave,
+  .animate-pulso,
+  .animate-girar-lento {
+    animation: none !important;
+  }
+
+  .pista8-landing *,
+  .pista8-landing *::before,
+  .pista8-landing *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* El póster del hero permanece visible cuando el usuario reduce movimiento. */
+  .pista8-hero-video {
+    display: none !important;
+  }
 }

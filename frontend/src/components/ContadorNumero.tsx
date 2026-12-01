@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ContadorNumeroProps {
   valorFinal: number;
@@ -11,37 +11,47 @@ export default function ContadorNumero({
   valorFinal,
   duracionMs = 1400,
 }: ContadorNumeroProps) {
-  const [valor, setValor] = useState(() => {
+  const ref = useRef<HTMLSpanElement>(null);
+  // El valor final se muestra por defecto (SSR y sin JavaScript).
+  const [valor, setValor] = useState(valorFinal);
+
+  useEffect(() => {
+    const nodo = ref.current;
+    if (!nodo) return;
+
     if (
-      typeof window !== "undefined" &&
+      typeof IntersectionObserver === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      return valorFinal;
-    }
-    return 0;
-  });
-  useEffect(() => {
-    const prefiereMenosMovimiento = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefiereMenosMovimiento) {
       return;
     }
 
-    const inicio = performance.now();
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada.isIntersecting) return;
+        observador.disconnect();
 
-    function animar(ahora: number) {
-      const progreso = Math.min((ahora - inicio) / duracionMs, 1);
-      const facilitado = 1 - Math.pow(1 - progreso, 3);
-      setValor(Math.round(facilitado * valorFinal));
-      if (progreso < 1) {
+        setValor(0);
+
+        const inicio = performance.now();
+
+        const animar = (ahora: number) => {
+          const progreso = Math.min((ahora - inicio) / duracionMs, 1);
+          const facilitado = 1 - Math.pow(1 - progreso, 3);
+          setValor(Math.round(facilitado * valorFinal));
+          if (progreso < 1) {
+            requestAnimationFrame(animar);
+          }
+        };
+
         requestAnimationFrame(animar);
-      }
-    }
+      },
+      { threshold: 0.4 }
+    );
 
-    const cuadro = requestAnimationFrame(animar);
-    return () => cancelAnimationFrame(cuadro);
+    observador.observe(nodo);
+    return () => observador.disconnect();
   }, [valorFinal, duracionMs]);
 
-  return <>{valor}</>;
+  return <span ref={ref}>{valor}</span>;
 }

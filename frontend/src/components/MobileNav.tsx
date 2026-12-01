@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
@@ -11,51 +11,109 @@ const ENLACES = [
 
 export default function MobileNav() {
   const [abierto, setAbierto] = useState(false);
+  const botonMenuRef = useRef<HTMLButtonElement>(null);
+  const botonCerrarRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!abierto) return;
+
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const enfocarBotonCerrar = window.requestAnimationFrame(() => {
+      botonCerrarRef.current?.focus();
+    });
+
+    const manejarTeclado = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAbierto(false);
+      }
+    };
+
+    document.addEventListener("keydown", manejarTeclado);
+
+    return () => {
+      window.cancelAnimationFrame(enfocarBotonCerrar);
+      document.removeEventListener("keydown", manejarTeclado);
+      document.body.style.overflow = overflowAnterior;
+      botonMenuRef.current?.focus();
+    };
+  }, [abierto]);
+
+  const cerrarMenu = () => setAbierto(false);
 
   return (
     <div className="sm:hidden">
       <button
+        ref={botonMenuRef}
         type="button"
         onClick={() => setAbierto(true)}
-        aria-label="Abrir menú"
+        aria-label="Abrir menú de navegación"
         aria-expanded={abierto}
-        className="flex h-10 w-10 items-center justify-center rounded-lg text-off-white transition-colors hover:bg-off-white/10"
+        aria-controls="pista8-mobile-menu"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-[#F3F2EE] transition-colors hover:border-[#FF812B] hover:text-[#FF812B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF812B]"
       >
-        <Menu className="h-6 w-6" aria-hidden="true" />
+        <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
 
       {abierto && (
-        <div className="fixed inset-0 z-[60] flex flex-col bg-gris-oscuro">
-          <div className="flex items-center justify-end px-6 py-4">
+        <div
+          id="pista8-mobile-menu"
+          className="pista8-mobile-menu fixed inset-0 z-[60] flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú de navegación"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-heading text-xs font-bold tracking-[0.14em] text-[#F3F2EE]">
+                CORPORATE INNOVATION
+              </span>
+              <span className="text-[9px] font-semibold tracking-[0.2em] text-[#FF812B]">
+                POWERED BY PISTA8
+              </span>
+            </div>
+
             <button
+              ref={botonCerrarRef}
               type="button"
-              onClick={() => setAbierto(false)}
-              aria-label="Cerrar menú"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-off-white transition-colors hover:bg-off-white/10"
+              onClick={cerrarMenu}
+              aria-label="Cerrar menú de navegación"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-[#F3F2EE] transition-colors hover:border-[#FF812B] hover:text-[#FF812B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF812B]"
             >
-              <X className="h-6 w-6" aria-hidden="true" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <nav className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-24">
+          <nav
+            aria-label="Navegación principal móvil"
+            className="flex flex-1 flex-col items-start justify-center gap-8 px-8 pb-20"
+          >
             {ENLACES.map((enlace) => (
               <a
                 key={enlace.href}
                 href={enlace.href}
-                onClick={() => setAbierto(false)}
-                className="font-heading text-2xl text-off-white transition-colors hover:text-rojo-brillante"
+                onClick={cerrarMenu}
+                className="font-heading text-3xl font-bold tracking-tight text-[#F3F2EE] transition-colors hover:text-[#FF812B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF812B]"
               >
                 {enlace.etiqueta}
               </a>
             ))}
+
             <Link
               href="/admin/login"
-              onClick={() => setAbierto(false)}
-              className="mt-4 rounded-full border border-off-white/30 px-8 py-3 text-base font-medium text-off-white transition-all hover:border-off-white hover:bg-off-white hover:text-gris-oscuro"
+              onClick={cerrarMenu}
+              className="mt-2 inline-flex min-h-12 items-center rounded-full border border-white/35 px-7 py-3 text-sm font-semibold text-[#F3F2EE] transition-colors hover:border-[#FF812B] hover:text-[#FF812B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF812B]"
             >
               Iniciar Sesión
             </Link>
           </nav>
+
+          <div className="border-t border-white/10 px-8 py-5">
+            <span className="text-[10px] font-semibold tracking-[0.18em] text-white/45">
+              CORPORATE INNOVATION · PISTA8
+            </span>
+          </div>
         </div>
       )}
     </div>

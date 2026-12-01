@@ -1,72 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import HeroTakeoffVideo from "@/components/HeroTakeoffVideo";
+import MobileNav from "@/components/MobileNav";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import ContadorNumero from "@/components/ContadorNumero";
-import MobileNav from "@/components/MobileNav";
-
-const PALETA_ACENTOS = [
-  { fondo: "bg-rojo-brillante/10", texto: "text-rojo-brillante" },
-  { fondo: "bg-azul/10", texto: "text-azul" },
-  { fondo: "bg-naranja/15", texto: "text-naranja" },
-  { fondo: "bg-rojo-oscuro/10", texto: "text-rojo-oscuro" },
-];
-
-const PASOS_PROCESO = [
-  {
-    numero: "0",
-    titulo: "Identifica quién responde",
-    descripcion: "Lo responde un tomador de decisiones de la empresa.",
-  },
-  {
-    numero: "1",
-    titulo: "Responde el cuestionario",
-    descripcion: "En 10 minutos responde las 18 preguntas.",
-  },
-  {
-    numero: "2",
-    titulo: "Recibe un diagnóstico de la empresa",
-    descripcion:
-      "El documento incluye score de madurez, arquetipo de innovación y perfil por dimensión.",
-  },
-  {
-    numero: "3",
-    titulo: "Activa un plan de acción",
-    descripcion: "Identifica acciones concretas para desplegarlas.",
-  },
-];
-
-const DIMENSIONES = [
-  {
-    letra: "A",
-    titulo: "Cultura",
-    descripcion: "Prioridad estratégica y tolerancia al error.",
-  },
-  {
-    letra: "B",
-    titulo: "Equipos",
-    descripcion: "Estructuras multidisciplinarias con mandato claro.",
-  },
-  {
-    letra: "C",
-    titulo: "Proyectos",
-    descripcion: "Procesos de pilotaje y medición de impacto.",
-  },
-  {
-    letra: "D",
-    titulo: "Toma de Decisiones",
-    descripcion: "Agilidad, criterios y presupuesto para innovar.",
-  },
-  {
-    letra: "E",
-    titulo: "Colaboración Externa",
-    descripcion: "Alianzas, scouting e innovación abierta.",
-  },
-  {
-    letra: "F",
-    titulo: "Estrategia & Portafolio",
-    descripcion: "Vínculo con el plan estratégico y balance de horizontes.",
-  },
-];
+import Footer from "@/components/Footer";
 
 const ESTADISTICAS = [
   { valor: 18, sufijo: "", etiqueta: "Preguntas" },
@@ -75,289 +13,194 @@ const ESTADISTICAS = [
   { valor: 100, sufijo: "%", etiqueta: "Gratuito" },
 ];
 
+const PASOS_PROCESO = [
+  { numero: "0", titulo: "Identifica quién responde", descripcion: "Lo responde un tomador de decisiones de la empresa." },
+  { numero: "1", titulo: "Responde el cuestionario", descripcion: "En 10 minutos responde las 18 preguntas." },
+  {
+    numero: "2",
+    titulo: "Recibe un diagnóstico de la empresa",
+    descripcion: "El documento incluye score de madurez, arquetipo de innovación y perfil por dimensión.",
+  },
+  { numero: "3", titulo: "Activa un plan de acción", descripcion: "Identifica acciones concretas para desplegarlas." },
+];
+
+const DIMENSIONES = [
+  { letra: "A", titulo: "Cultura", descripcion: "Prioridad estratégica y tolerancia al error." },
+  { letra: "B", titulo: "Equipos", descripcion: "Estructuras multidisciplinarias con mandato claro." },
+  { letra: "C", titulo: "Proyectos", descripcion: "Procesos de pilotaje y medición de impacto." },
+  { letra: "D", titulo: "Toma de Decisiones", descripcion: "Agilidad, criterios y presupuesto para innovar." },
+  { letra: "E", titulo: "Colaboración Externa", descripcion: "Alianzas, scouting e innovación abierta." },
+  { letra: "F", titulo: "Estrategia & Portafolio", descripcion: "Vínculo con el plan estratégico y balance de horizontes." },
+];
+
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-off-white">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-gris-oscuro">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-10">
-          <Link href="/" className="flex items-center transition-opacity duration-300 hover:opacity-80">
-            <Image
-              src="/corporate-innovation-logo-black.png"
-              alt="Corporate Innovation - Powered by Pista8"
-              width={1534}
-              height={639}
-              priority
-              className="h-11 w-auto sm:h-14"
-            />
+    <div className="pista8-landing min-h-screen bg-[#08090B] text-[#F3F2EE]">
+      <header className="absolute inset-x-0 top-0 z-30 border-b border-white/10 bg-gradient-to-b from-[#08090B]/80 to-transparent">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8 lg:px-12">
+          <Link href="/" aria-label="Corporate Innovation - Powered by Pista8" className="flex items-center gap-3 transition-opacity hover:opacity-80 sm:gap-3.5">
+            <Image src="/pista8-rocket.png" alt="" width={113} height={212} priority className="h-[51px] w-auto sm:h-[52px]" />
+            <span className="flex flex-col gap-1 leading-none">
+              <span className="font-heading text-[13px] font-bold tracking-[0.16em] text-[#F3F2EE] sm:text-[15px]">CORPORATE INNOVATION</span>
+              <span className="text-[11.5px] tracking-[0.16em] text-[#A8AEAD] sm:text-[13px]">
+                POWERED BY <span className="font-semibold text-[#FF812B]">PISTA8</span>
+              </span>
+            </span>
           </Link>
 
-          <nav className="hidden items-center gap-10 sm:flex">
-            <a
-              href="#como-funciona"
-              className="group relative text-sm text-off-white/80 transition-colors duration-300 hover:text-off-white"
-            >
-              Cómo funciona
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-rojo-brillante transition-all duration-300 group-hover:w-full" />
-            </a>
-            <a
-              href="#dimensiones"
-              className="group relative text-sm text-off-white/80 transition-colors duration-300 hover:text-off-white"
-            >
-              Dimensiones
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-rojo-brillante transition-all duration-300 group-hover:w-full" />
-            </a>
-            <Link
-              href="/admin/login"
-              className="rounded-full border border-off-white/30 px-5 py-2 text-sm font-medium text-off-white transition-all duration-300 hover:border-off-white hover:bg-off-white hover:text-gris-oscuro"
-            >
+          <nav aria-label="Navegación principal" className="hidden items-center gap-6 sm:flex lg:gap-8">
+            <a href="#como-funciona" className="pista8-nav-link text-sm text-[#F3F2EE]/80">Cómo funciona</a>
+            <a href="#dimensiones" className="pista8-nav-link text-sm text-[#F3F2EE]/80">Dimensiones</a>
+            <Link href="/admin/login" className="rounded-full border border-white/30 px-5 py-2.5 text-sm text-[#F3F2EE] transition-colors hover:border-[#FF812B] hover:text-[#FF812B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF812B]">
               Iniciar Sesión
             </Link>
           </nav>
-
           <MobileNav />
         </div>
       </header>
 
-      {/* Hero */}
-      <section id="como-funciona" className="relative scroll-mt-24 overflow-hidden">
-        <svg
-          aria-hidden="true"
-          className="animate-girar-lento pointer-events-none absolute -right-24 -top-20 origin-center opacity-[0.05]"
-          width="560"
-          height="680"
-          viewBox="0 0 560 680"
-          fill="none"
-        >
-          <path
-            d="M280 40 L460 420 L280 330 L100 420 Z"
-            stroke="#425051"
-            strokeWidth="2"
-          />
-        </svg>
+      <main>
+        <section id="inicio" aria-labelledby="hero-title" className="pista8-hero flex items-center">
+          <HeroTakeoffVideo />
+          <div className="pista8-hero-scrim" aria-hidden="true" />
 
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 py-20 sm:py-28 md:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:py-32">
-          <div className="flex flex-col gap-7">
-            <h1
-              className="animate-entrada font-heading text-4xl leading-[1.1] tracking-tight text-gris-oscuro sm:text-5xl sm:leading-[1.05] lg:text-6xl lg:leading-[1.03]"
-              style={{ animationDelay: "80ms" }}
-            >
-              Diagnóstico de{" "}
-              <span className="underline decoration-rojo-brillante decoration-4 underline-offset-8">
-                innovación corporativa
-              </span>
-            </h1>
+          <div className="pista8-hero-content mx-auto w-full max-w-[1440px] px-6 pb-24 pt-36 sm:px-10 lg:px-12">
+            <div className="max-w-[500px]">
+              <h1 id="hero-title" className="pista8-display-title max-w-[500px] font-heading text-[clamp(2rem,4vw,3.5rem)] font-bold uppercase leading-[1.02] tracking-[-0.055em] text-[#F3F2EE]">
+                <span className="block">Diagnóstico de</span>
+                <span className="block text-[#FF4D12]">innovación</span>
+                <span className="block">corporativa</span>
+              </h1>
 
-            <p
-              className="animate-entrada max-w-md text-lg leading-relaxed text-gris-medio"
-              style={{ animationDelay: "160ms" }}
-            >
-              Una herramienta valiosa para identificar oportunidades y tomar
-              decisiones sobre proyectos de innovación
-            </p>
+              <p className="mt-6 max-w-[500px] text-base leading-relaxed text-[#F3F2EE]/80 sm:text-lg">
+                Una herramienta valiosa para identificar oportunidades y tomar decisiones sobre proyectos de innovación
+              </p>
 
-            <div
-              className="animate-entrada flex flex-col items-start gap-4 sm:flex-row sm:items-center"
-              style={{ animationDelay: "240ms" }}
-            >
-              <Link
-                href="/diagnostico"
-                className="animate-pulso rounded-full bg-rojo-brillante px-8 py-3.5 font-heading text-base text-off-white transition-transform duration-300 hover:scale-[1.03]"
-              >
-                Comenzar diagnóstico →
-              </Link>
-              <span className="text-sm text-gris-medio">
-                10 min · Resultados al instante
-              </span>
-            </div>
-          </div>
-
-          <div
-            className="animate-entrada relative"
-            style={{ animationDelay: "200ms" }}
-          >
-            <div className="animate-flotar-suave rotate-1 overflow-hidden rounded-2xl border border-gris-verde/20 bg-white shadow-2xl shadow-gris-oscuro/20 transition-transform duration-500 hover:rotate-0">
-              <div className="flex items-center gap-2 border-b border-gris-verde/15 px-5 py-3.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-rojo-oscuro/40 transition-colors duration-300 hover:bg-rojo-oscuro" />
-                <span className="h-2.5 w-2.5 rounded-full bg-naranja/40 transition-colors duration-300 hover:bg-naranja" />
-                <span className="h-2.5 w-2.5 rounded-full bg-gris-verde/60 transition-colors duration-300 hover:bg-gris-verde" />
-                <span className="ml-3 text-xs text-gris-verde">
-                  pista8.com/diagnostico
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-5 px-8 py-8">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-gris-medio">
-                    Proceso
-                  </span>
-                  <h2 className="mt-1 font-heading text-2xl leading-tight text-gris-oscuro">
-                    Cómo funciona el diagnóstico
-                  </h2>
-                </div>
-
-                <div className="flex flex-col">
-                  {PASOS_PROCESO.map((paso, indice) => {
-                    // Desfase para que los pasos 01-03 conserven sus colores
-                    const acento =
-                      PALETA_ACENTOS[(indice + 3) % PALETA_ACENTOS.length];
-                    return (
-                      <div
-                        key={paso.numero}
-                        className={`flex items-start gap-4 py-4 ${
-                          indice < PASOS_PROCESO.length - 1
-                            ? "border-b border-gris-verde/15"
-                            : ""
-                        }`}
-                      >
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-heading text-sm ${acento.fondo} ${acento.texto}`}
-                        >
-                          {paso.numero}
-                        </span>
-                        <div>
-                          <h3 className="font-heading text-sm text-gris-oscuro">
-                            {paso.titulo}
-                          </h3>
-                          <p className="mt-1 text-xs leading-relaxed text-gris-medio">
-                            {paso.descripcion}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="pista8-hero-cta mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <Link href="/diagnostico" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#FF4D12] px-7 py-3 font-heading text-sm font-bold text-[#08090B] transition-transform hover:translate-y-[-2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3F2EE] sm:text-base">
+                  Comenzar diagnóstico <span aria-hidden="true">→</span>
+                </Link>
+                <span className="text-sm text-[#F3F2EE]/75 sm:max-w-[210px]">10 min · Resultados al instante</span>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Estadísticas */}
-      <section className="border-y border-gris-verde/20">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 px-6 py-11 sm:grid-cols-4 lg:px-10">
-          {ESTADISTICAS.map((estadistica, indice) => {
-            const acento = PALETA_ACENTOS[indice % PALETA_ACENTOS.length];
-            return (
+        <section aria-label="Datos del diagnóstico" className="border-y border-white/10 bg-[#17191B]">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 px-5 py-8 sm:grid-cols-4 sm:px-8 sm:py-10 lg:px-12">
+            {ESTADISTICAS.map((estadistica, indice) => (
               <RevealOnScroll
                 key={estadistica.etiqueta}
-                retrasoMs={indice * 100}
-                className={`px-4 py-4 text-center transition-transform duration-500 hover:-translate-y-1 sm:py-0 ${
-                  indice < ESTADISTICAS.length - 1
-                    ? "border-b border-gris-verde/20 sm:border-b-0 sm:border-r"
-                    : ""
-                }`}
+                retrasoMs={indice * 110}
+                className={"border-white/10 px-3 py-4 text-center sm:py-2 " +
+                  (indice % 2 === 0 ? "border-r " : "") +
+                  (indice < 3 ? "sm:border-r " : "") +
+                  (indice < 2 ? "border-b sm:border-b-0 " : "")}
               >
-                <div className={`font-heading text-4xl ${acento.texto}`}>
+                <p className="font-heading text-3xl font-bold tracking-tight text-[#FF812B] sm:text-4xl">
                   <ContadorNumero valorFinal={estadistica.valor} />
                   {estadistica.sufijo}
-                </div>
-                <div className="mt-1 text-sm text-gris-medio">
-                  {estadistica.etiqueta}
-                </div>
+                </p>
+                <p className="mt-1.5 text-xs uppercase tracking-[0.11em] text-[#A8AEAD] sm:text-sm">{estadistica.etiqueta}</p>
               </RevealOnScroll>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 6 dimensiones */}
-      <section id="dimensiones" className="scroll-mt-24 bg-white">
-        <div className="mx-auto max-w-6xl px-6 pt-24 lg:px-10 lg:pt-32">
-          <RevealOnScroll className="flex items-center justify-center rounded-2xl border-l-4 border-rojo-brillante bg-off-white px-8 py-10 text-center sm:px-10">
-            <p className="font-heading text-2xl leading-snug text-gris-oscuro sm:text-3xl">
-              Impulsar la innovación a través de capacidades operativas y estratégicas sólidas
-            </p>
-          </RevealOnScroll>
-        </div>
-
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 pb-24 pt-16 lg:grid-cols-[0.75fr_1.25fr] lg:px-10 lg:pb-32 lg:pt-20">
-          <RevealOnScroll>
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-gris-medio">
-              Modelo
-            </span>
-            <h2 className="mt-3 max-w-xs font-heading text-4xl leading-tight text-gris-oscuro">
-              Evaluamos 6 dimensiones clave
-            </h2>
-            <p className="mt-4 max-w-xs text-gris-medio">
-              Cada dimensión revela un aspecto distinto de la madurez en
-              innovación.
-            </p>
-          </RevealOnScroll>
-
-          <div className="flex flex-col">
-            {DIMENSIONES.map((dimension, indice) => {
-              return (
-                <RevealOnScroll
-                  key={dimension.letra}
-                  retrasoMs={indice * 70}
-                  className={`group flex flex-col gap-3 py-5 transition-colors duration-300 hover:bg-off-white sm:flex-row sm:items-center sm:gap-6 sm:px-4 ${
-                    indice < DIMENSIONES.length - 1
-                      ? "border-b border-gris-verde/20"
-                      : ""
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rojo-brillante/10 font-heading text-sm font-semibold text-rojo-brillante transition-transform duration-300 group-hover:scale-110">
-                      {dimension.letra}
-                    </span>
-                    <span className="font-heading text-lg text-gris-oscuro transition-transform duration-300 group-hover:translate-x-1 sm:min-w-[220px]">
-                      {dimension.titulo}
-                    </span>
-                  </div>
-                  <span className="pl-[3.25rem] text-sm text-gris-medio sm:pl-0">
-                    {dimension.descripcion}
-                  </span>
-                </RevealOnScroll>
-              );
-            })}
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA final */}
-      <section className="relative overflow-hidden bg-gris-oscuro">
-        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <svg
-          aria-hidden="true"
-          className="animate-girar-lento origin-center opacity-[0.06]"
-          width="640"
-          height="640"
-          viewBox="0 0 640 640"
-          fill="none"
-        >
-          <path
-            d="M320 60 L500 420 L320 340 L140 420 Z"
-            stroke="#F2F3EE"
-            strokeWidth="2"
-          />
-        </svg>
-        </div>
+        <section id="como-funciona" aria-labelledby="process-title" className="scroll-mt-8 bg-[#F3F2EE] text-[#08090B]">
+          <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24 lg:px-12 lg:py-28">
+            <RevealOnScroll className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#C94717]">Proceso</p>
+              <h2 id="process-title" className="mt-4 font-heading text-[clamp(1.875rem,4vw,3rem)] font-bold leading-tight tracking-tight">
+                Cómo funciona el diagnóstico
+              </h2>
+            </RevealOnScroll>
 
-        <RevealOnScroll className="relative mx-auto max-w-2xl px-6 py-28 text-center lg:px-10">
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-off-white/50">
-            Empieza hoy
-          </span>
-          <h2 className="mx-auto mt-4 max-w-lg font-heading text-4xl leading-tight text-off-white sm:text-5xl">
-            Conoce el nivel de madurez en innovación
-          </h2>
-          <p className="mt-4 text-off-white/65">
-            Gratis. Resultados al instante.
-          </p>
-          <Link
-            href="/diagnostico"
-            className="animate-pulso mt-8 inline-block rounded-full bg-rojo-brillante px-8 py-3.5 font-heading text-base text-off-white transition-transform duration-300 hover:scale-[1.03]"
-          >
-            Comenzar diagnóstico →
-          </Link>
-        </RevealOnScroll>
-      </section>
+            <div className="relative mt-12 lg:mt-16">
+              <RevealOnScroll
+                variante="escala-x"
+                retrasoMs={250}
+                className="pista8-process-line hidden lg:block"
+                aria-hidden="true"
+              />
+              <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {PASOS_PROCESO.map((paso, indice) => (
+                  <li key={paso.numero} className="flex">
+                    <RevealOnScroll retrasoMs={indice * 130} className="flex-1">
+                      <div className="pista8-process-card h-full min-h-[228px] border-t-2 border-[#FF4D12] bg-white p-6 sm:p-7 lg:border-t-0">
+                        <span className="font-heading text-sm font-bold tracking-[0.12em] text-[#C94717]">{paso.numero}</span>
+                        <h3 className="mt-8 font-heading text-lg font-bold leading-snug sm:text-xl">{paso.titulo}</h3>
+                        <p className="mt-3 text-sm leading-relaxed text-[#45494A] sm:text-base">{paso.descripcion}</p>
+                      </div>
+                    </RevealOnScroll>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
 
-      {/* Footer */}
-      <footer className="flex flex-col items-center gap-2 px-6 py-7 text-center text-sm text-gris-medio sm:flex-row sm:justify-between sm:text-left lg:px-10">
-        <span className="font-heading text-gris-oscuro">PISTA8</span>
-        <span>© {new Date().getFullYear()} Pista8. Todos los derechos reservados.</span>
-      </footer>
+        <section id="dimensiones" aria-labelledby="dimensions-title" className="scroll-mt-8 bg-[#08090B]">
+          <div className="mx-auto max-w-7xl px-6 pt-20 sm:px-10 sm:pt-24 lg:px-12 lg:pt-28">
+            <RevealOnScroll>
+              <div className="pista8-concept-block relative flex items-center justify-center bg-[#17191B] px-6 py-8 text-center sm:px-10 sm:py-10">
+                <RevealOnScroll variante="escala-y" retrasoMs={140} className="pista8-concept-bar" aria-hidden="true" />
+                <p className="max-w-4xl font-heading text-[clamp(1.25rem,2.6vw,1.75rem)] font-bold leading-snug text-[#F3F2EE]">
+                  Impulsar la innovación a través de capacidades operativas y estratégicas sólidas
+                </p>
+              </div>
+            </RevealOnScroll>
+          </div>
+
+          <div className="mx-auto grid max-w-7xl gap-12 px-6 pb-20 pt-14 sm:px-10 sm:pb-24 sm:pt-16 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20 lg:px-12 lg:pb-28 lg:pt-20">
+            <RevealOnScroll>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF812B]">Modelo</p>
+              <h2 id="dimensions-title" className="mt-4 max-w-md font-heading text-[clamp(1.875rem,4vw,3rem)] font-bold leading-tight tracking-tight text-[#F3F2EE]">
+                Evaluamos 6 dimensiones clave
+              </h2>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-[#A8AEAD]">
+                Cada dimensión revela un aspecto distinto de la madurez en innovación.
+              </p>
+            </RevealOnScroll>
+
+            <ol className="divide-y divide-white/10">
+              {DIMENSIONES.map((dimension, indice) => (
+                <li key={dimension.letra}>
+                  <RevealOnScroll retrasoMs={indice * 100}>
+                    <div className="pista8-dimension-row grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 py-5 sm:grid-cols-[48px_0.8fr_1.2fr] sm:items-center sm:gap-4 sm:py-6">
+                      <span className="pista8-dimension-letter font-heading text-sm font-bold tracking-[0.16em] text-[#FF812B]">{dimension.letra}</span>
+                      <h3 className="font-heading text-lg font-semibold text-[#F3F2EE] sm:text-xl">{dimension.titulo}</h3>
+                      <p className="col-span-2 text-sm leading-relaxed text-[#A8AEAD] sm:col-span-1 sm:text-base">{dimension.descripcion}</p>
+                    </div>
+                  </RevealOnScroll>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="pista8-cta-section border-t border-white/10 bg-[#17191B]">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-6 py-16 sm:px-10 sm:py-20 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+            <RevealOnScroll className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF812B]">Empieza hoy</p>
+              <h2 className="mt-3 font-heading text-[clamp(1.875rem,4vw,3rem)] font-bold leading-tight text-[#F3F2EE]">
+                Conoce el nivel de madurez en innovación
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#A8AEAD] sm:text-base">
+                Gratis. Resultados al instante.
+              </p>
+            </RevealOnScroll>
+            <RevealOnScroll retrasoMs={150}>
+              <Link href="/diagnostico" className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-[#FF4D12] px-7 py-3 font-heading text-sm font-bold text-[#08090B] transition-transform hover:translate-y-[-2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3F2EE] sm:text-base">
+                Comenzar diagnóstico
+                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </Link>
+            </RevealOnScroll>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }
