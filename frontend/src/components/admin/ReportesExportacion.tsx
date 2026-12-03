@@ -17,15 +17,18 @@ import {
   type DiagnosticoAdmin,
 } from "@/services/adminDiagnosticos";
 import {
-  CLASES_BADGE_NIVEL,
-  COLOR_NIVEL,
   PALETA_ACENTOS,
   SECTORES,
   fechaLocalYMD,
-  nivelDeScoreTotal,
   sectorDe,
 } from "@/lib/dimensiones";
 import { generarLibroExcelRegistros } from "@/lib/exportarExcel";
+import {
+  InsigniaIndice,
+  InsigniaPatron,
+  InsigniaSemaforo,
+  colorBordeRegistro,
+} from "@/components/admin/InsigniasRegistro";
 
 const TAMANO_VISTA_PREVIA = 25;
 const TAMANO_LOTE_EXPORTACION = 200;
@@ -356,10 +359,10 @@ export default function ReportesExportacion({
                   Sector
                 </th>
                 <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-gris-medio">
-                  Score
+                  Índice · Nivel · Semáforo
                 </th>
                 <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-gris-medio">
-                  Arquetipo
+                  Patrón
                 </th>
                 <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-gris-medio">
                   Fecha
@@ -401,12 +404,11 @@ export default function ReportesExportacion({
                   const fecha = registro.creadoEn
                     ? new Date(registro.creadoEn)
                     : null;
-                  const nivel = nivelDeScoreTotal(registro.scoreTotal100 ?? 0);
-                  const acento = PALETA_ACENTOS[indice % PALETA_ACENTOS.length];
+                    const acento = PALETA_ACENTOS[indice % PALETA_ACENTOS.length];
                   return (
                     <tr
                       key={registro.id}
-                      style={{ borderLeftColor: COLOR_NIVEL[nivel] ?? "#A4A49B" }}
+                      style={{ borderLeftColor: colorBordeRegistro(registro) }}
                       className="border-b border-l-4 border-gris-verde/15 last:border-b-0"
                     >
                       <td className="px-5 py-3">
@@ -428,19 +430,13 @@ export default function ReportesExportacion({
                         {sectorDe(registro) ?? "-"}
                       </td>
                       <td className="px-5 py-3">
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                            CLASES_BADGE_NIVEL[nivel] ??
-                            "bg-gris-verde/20 text-gris-medio"
-                          }`}
-                        >
-                          {registro.scoreTotal100 ?? 0}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                        <InsigniaIndice registro={registro} />
+                        <InsigniaSemaforo registro={registro} />
+                      </div>
                       </td>
                       <td className="px-5 py-3">
-                        <span className="inline-block rounded-full border border-gris-verde/40 bg-off-white px-2.5 py-1 text-xs font-medium text-gris-oscuro">
-                          {registro.arquetipo ?? "-"}
-                        </span>
+                        <InsigniaPatron registro={registro} />
                       </td>
                       <td className="px-5 py-3 text-gris-medio">
                         {fecha ? fecha.toLocaleDateString("es-ES") : "-"}
@@ -508,8 +504,10 @@ export default function ReportesExportacion({
               )}
             </p>
             <p className="text-sm text-gris-medio">
-              Incluye empresa, contacto, scores por dimensión, arquetipo y
-              nivel de innovación, con colores por nivel para lectura rápida.
+              Incluye puntaje ponderado, índice, nivel de madurez, semáforo,
+              patrón, puntaje y banda por dimensión, fortalezas, oportunidades,
+              hoja de ruta y versión metodológica. Los diagnósticos anteriores
+              se marcan aparte.
             </p>
           </div>
         </div>

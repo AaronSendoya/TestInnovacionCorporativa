@@ -2,10 +2,11 @@ import type { DiagnosticoAdmin } from "@/services/adminDiagnosticos";
 import {
   ETIQUETAS_DIMENSION,
   ORDEN_DIMENSIONES,
-  nivelDeScoreDimension,
-  nivelDeScoreTotal,
   sectorDe,
+  unirEtiquetasDimension,
 } from "@/lib/dimensiones";
+import { COLOR_SEMAFORO, esV4 } from "@/lib/registrosDiagnostico";
+import type { ClaveDimension, ColorSemaforo } from "@/lib/diagnosticoContrato";
 
 const COLOR_AZUL = "FF00344C";
 const COLOR_GRIS_OSCURO = "FF425051";
@@ -14,12 +15,13 @@ const COLOR_BLANCO = "FFFFFFFF";
 const COLOR_BORDE = "FFE0E0DA";
 
 const TINTE_NIVEL: Record<string, { fill: string; font: string }> = {
-  Alto: { fill: "FFDCE8F0", font: "FF00344C" },
-  Medio: { fill: "FFFCEBD5", font: "FF9A5B0F" },
-  Bajo: { fill: "FFFBDFDC", font: "FFBE1E2D" },
+  Reactiva: { fill: "FFFBDFDC", font: "FFBE1E2D" },
+  Operativa: { fill: "FFFCEBD5", font: "FF9A5B0F" },
+  Estructurada: { fill: "FFDCE8F0", font: "FF00344C" },
+  "Ecosistémica": { fill: "FFE4E7E7", font: "FF425051" },
 };
 
-const FONT_NIVEL_DIMENSION: Record<string, string> = {
+const FONT_BANDA: Record<string, string> = {
   Alto: "FF00344C",
   Medio: "FFB35900",
   Bajo: "FFBE1E2D",
@@ -39,16 +41,26 @@ const COLUMNAS: ColumnaExcel[] = [
   { key: "email", header: "Email", width: 28 },
   { key: "cargo", header: "Cargo", width: 18 },
   { key: "telefono", header: "Teléfono", width: 16 },
-  { key: "score", header: "Score (0-100)", width: 12, numFmt: "0.0" },
-  { key: "nivel", header: "Nivel", width: 10 },
-  { key: "arquetipo", header: "Arquetipo", width: 28 },
-  { key: "nivelInnovacion", header: "Nivel de innovación", width: 17 },
+  { key: "metodologia", header: "Metodología", width: 12 },
+  { key: "ponderado", header: "Puntaje ponderado (1-4)", width: 13, numFmt: "0.00" },
+  { key: "indice", header: "Índice (25-100)", width: 12, numFmt: "0.0" },
+  { key: "nivel", header: "Nivel de madurez", width: 15 },
+  { key: "semaforo", header: "Semáforo", width: 11 },
+  { key: "patron", header: "Patrón", width: 30 },
   ...ORDEN_DIMENSIONES.map((clave) => ({
     key: clave,
     header: ETIQUETAS_DIMENSION[clave],
     width: 12,
     numFmt: "0.00",
   })),
+  { key: "criticas", header: "Dimensión(es) crítica(s)", width: 24 },
+  { key: "fortalezas", header: "Fortalezas", width: 26 },
+  { key: "oportunidades", header: "Oportunidades prioritarias", width: 26 },
+  { key: "inmediatas", header: "Acciones inmediatas", width: 40 },
+  { key: "cortoPlazo", header: "Acciones de corto plazo", width: 40 },
+  { key: "capacidades", header: "Capacidades a construir", width: 40 },
+  { key: "acciones", header: "Acción por dimensión (banda)", width: 60 },
+  { key: "observacion", header: "Observación", width: 40 },
   { key: "fecha", header: "Fecha", width: 18, numFmt: "dd/mm/yyyy hh:mm" },
 ];
 
@@ -67,7 +79,6 @@ function cargoDe(registro: DiagnosticoAdmin): string {
 }
 
 function filaDe(registro: DiagnosticoAdmin) {
-  const scores = registro.scoresPorDimension ?? {};
   const fila: Record<string, string | number | Date | undefined> = {
     empresa: registro.empresa?.nombre ?? "",
     sector: sectorDe(registro) ?? "",
@@ -75,16 +86,54 @@ function filaDe(registro: DiagnosticoAdmin) {
     email: registro.perfil?.email ?? "",
     cargo: cargoDe(registro),
     telefono: telefonoDe(registro),
-    score: registro.scoreTotal100 ?? 0,
-    nivel: nivelDeScoreTotal(registro.scoreTotal100 ?? 0),
-    arquetipo: registro.arquetipo ?? "",
-    nivelInnovacion: registro.nivelInnovacion ?? "",
     fecha: registro.creadoEn ? new Date(registro.creadoEn) : undefined,
   };
+
+  if (!esV4(registro)) {
+    const { anterior } = registro;
+    fila.metodologia = "Anterior";
+    fila.observacion =
+      `Metodología anterior, no comparable: puntaje ${anterior.puntaje ?? "-"}, ` +
+      `nivel ${anterior.nivel ?? "-"}, patrón ${anterior.patron ?? "-"}.`;
+    for (const clave of ORDEN_DIMENSIONES) {
+      fila[clave] = anterior.puntajesDimension[clave];
+    }
+    return fila;
+  }
+
+  const r = registro.resultado;
+  fila.metodologia = r.versionMetodologia;
+  fila.ponderado = r.ponderado;
+  fila.indice = r.indice;
+  fila.nivel = r.nivel.nombre;
+  fila.semaforo = r.semaforo?.color ?? "Sin semáforo";
+  fila.patron = r.patron.nombre;
+  fila.criticas = unirEtiquetasDimension(r.dimensionesCriticas);
+  fila.fortalezas =
+    r.fortalezas.tipo === "relativa"
+      ? `${unirEtiquetasDimension(r.fortalezas.dimensiones)} (relativa)`
+      : unirEtiquetasDimension(r.fortalezas.dimensiones);
+  fila.oportunidades = unirEtiquetasDimension(r.oportunidades);
+  fila.inmediatas = r.hojaDeRuta.inmediatas.map((item) => item.accion).join(" | ");
+  fila.cortoPlazo = r.hojaDeRuta.cortoPlazo.map((item) => item.accion).join(" | ");
+  fila.capacidades = r.hojaDeRuta.capacidades
+    .map((item) => `${ETIQUETAS_DIMENSION[item.dimension]}: ${item.accion}`)
+    .join(" | ");
+  fila.acciones = ORDEN_DIMENSIONES.map(
+    (clave) =>
+      `${ETIQUETAS_DIMENSION[clave]} (${r.bandasDimension[clave]}): ` +
+      r.accionesDimension[clave]
+  ).join(" | ");
   for (const clave of ORDEN_DIMENSIONES) {
-    fila[clave] = scores[clave] ?? 0;
+    fila[clave] = r.puntajesDimension[clave];
   }
   return fila;
+}
+
+function bandaDe(registro: DiagnosticoAdmin, clave: ClaveDimension): string | undefined {
+  return esV4(registro)
+    ? registro.resultado.bandasDimension[clave]
+    : undefined;
 }
 
 export async function generarLibroExcelRegistros(
@@ -173,6 +222,13 @@ export async function generarLibroExcelRegistros(
       }
     });
 
+    const celdaSemaforo = fila.getCell("semaforo");
+    const colorSemaforo = COLOR_SEMAFORO[celdaSemaforo.value as ColorSemaforo];
+    if (colorSemaforo) {
+      celdaSemaforo.font = { bold: true, color: { argb: `FF${colorSemaforo.slice(1)}` } };
+      celdaSemaforo.alignment = { horizontal: "center" };
+    }
+
     const celdaNivel = fila.getCell("nivel");
     const tinte = TINTE_NIVEL[celdaNivel.value as string];
     if (tinte) {
@@ -181,14 +237,14 @@ export async function generarLibroExcelRegistros(
       celdaNivel.alignment = { horizontal: "center" };
     }
 
-    const celdaScore = fila.getCell("score");
-    celdaScore.font = { bold: true, color: { argb: tinte?.font ?? COLOR_GRIS_OSCURO } };
-    celdaScore.alignment = { horizontal: "center" };
+    const celdaIndice = fila.getCell("indice");
+    celdaIndice.font = { bold: true, color: { argb: tinte?.font ?? COLOR_GRIS_OSCURO } };
+    celdaIndice.alignment = { horizontal: "center" };
 
     for (const clave of ORDEN_DIMENSIONES) {
       const celda = fila.getCell(clave);
-      const valor = typeof celda.value === "number" ? celda.value : 0;
-      celda.font = { color: { argb: FONT_NIVEL_DIMENSION[nivelDeScoreDimension(valor)] } };
+      const banda = bandaDe(registro, clave);
+      celda.font = { color: { argb: (banda && FONT_BANDA[banda]) || COLOR_GRIS_OSCURO } };
       celda.alignment = { horizontal: "center" };
     }
   });

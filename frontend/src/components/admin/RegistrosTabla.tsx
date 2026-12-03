@@ -19,14 +19,17 @@ import {
   type DiagnosticoAdmin,
 } from "@/services/adminDiagnosticos";
 import {
-  CLASES_BADGE_NIVEL,
-  COLOR_NIVEL,
   PALETA_ACENTOS,
   SECTORES,
-  nivelDeScoreTotal,
   sectorDe,
 } from "@/lib/dimensiones";
 import DetalleDiagnosticoModal from "@/components/admin/DetalleDiagnosticoModal";
+import {
+  InsigniaIndice,
+  InsigniaPatron,
+  InsigniaSemaforo,
+  colorBordeRegistro,
+} from "@/components/admin/InsigniasRegistro";
 
 const TAMANOS_PAGINA = [10, 50, 100];
 const DEMORA_DEBOUNCE_MS = 350;
@@ -348,10 +351,10 @@ export default function RegistrosTabla({ activo = true }: RegistrosTablaProps) {
                 Sector
               </th>
               <th className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-gris-medio">
-                Score
+                Índice · Nivel · Semáforo
               </th>
               <th className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-gris-medio">
-                Arquetipo
+                Patrón
               </th>
               <th className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-gris-medio">
                 Fecha y hora
@@ -391,13 +394,12 @@ export default function RegistrosTabla({ activo = true }: RegistrosTablaProps) {
                 const fecha = registro.creadoEn
                   ? new Date(registro.creadoEn)
                   : null;
-                const nivel = nivelDeScoreTotal(registro.scoreTotal100 ?? 0);
                 const acento = PALETA_ACENTOS[indice % PALETA_ACENTOS.length];
                 return (
                   <tr
                     key={registro.id}
                     onClick={() => setSeleccionado(registro)}
-                    style={{ borderLeftColor: COLOR_NIVEL[nivel] ?? "#A4A49B" }}
+                    style={{ borderLeftColor: colorBordeRegistro(registro) }}
                     className="cursor-pointer border-b border-l-4 border-gris-verde/15 transition-colors last:border-b-0 hover:bg-off-white"
                   >
                     <td className="px-5 py-3.5">
@@ -419,19 +421,13 @@ export default function RegistrosTabla({ activo = true }: RegistrosTablaProps) {
                       {sectorDe(registro) ?? "-"}
                     </td>
                     <td className="px-5 py-3.5">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                          CLASES_BADGE_NIVEL[nivel] ??
-                          "bg-gris-verde/20 text-gris-medio"
-                        }`}
-                      >
-                        {registro.scoreTotal100 ?? 0}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <InsigniaIndice registro={registro} />
+                        <InsigniaSemaforo registro={registro} />
+                      </div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="inline-block rounded-full border border-gris-verde/40 bg-off-white px-2.5 py-1 text-xs font-medium text-gris-oscuro">
-                        {registro.arquetipo ?? "-"}
-                      </span>
+                      <InsigniaPatron registro={registro} />
                     </td>
                     <td className="px-5 py-3.5">
                       {fecha ? (

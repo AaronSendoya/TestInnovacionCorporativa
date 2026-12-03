@@ -643,14 +643,18 @@ const VALORES_INICIALES: FormularioValues = {
   },
 };
 
+// Recorre por indice: Array.every() se salta las posiciones vacias de un array con huecos.
 function esRespuestaDimensionValida(valores: unknown): valores is number[] {
-  return (
-    Array.isArray(valores) &&
-    valores.length === 3 &&
-    valores.every(
-      (valor) => typeof valor === "number" && valor >= 1 && valor <= 4
-    )
-  );
+  if (!Array.isArray(valores) || valores.length !== 3) {
+    return false;
+  }
+  for (let i = 0; i < 3; i++) {
+    const valor: unknown = valores[i];
+    if (!(i in valores) || !Number.isInteger(valor) || (valor as number) < 1 || (valor as number) > 4) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function clasesInput(tieneError?: boolean) {

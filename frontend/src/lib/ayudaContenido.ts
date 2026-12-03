@@ -12,17 +12,17 @@ export interface NivelDimensionInfo {
 export const NIVELES_DIMENSION: NivelDimensionInfo[] = [
   {
     nivel: "Alto",
-    descripcion: "Score de dimensión mayor o igual a 3.0 sobre 4.0.",
+    descripcion: "Puntaje de dimensión mayor o igual a 3.0 sobre 4.0.",
     color: "#00344C",
   },
   {
     nivel: "Medio",
-    descripcion: "Score de dimensión entre 2.0 y 2.99 sobre 4.0.",
+    descripcion: "Puntaje de dimensión desde 2.0 y menor a 3.0.",
     color: "#FF8C12",
   },
   {
     nivel: "Bajo",
-    descripcion: "Score de dimensión menor a 2.0 sobre 4.0.",
+    descripcion: "Puntaje de dimensión menor a 2.0 (bloqueador activo).",
     color: "#BE1E2D",
   },
 ];
@@ -30,17 +30,60 @@ export const NIVELES_DIMENSION: NivelDimensionInfo[] = [
 export interface NivelInnovacionInfo {
   nivel: string;
   rango: string;
+  desde: number;
   hasta: number;
+  color: string;
+  descripcion: string;
 }
 
 export const NIVELES_INNOVACION: NivelInnovacionInfo[] = [
-  { nivel: "Reactiva", rango: "0 – 44", hasta: 44 },
-  { nivel: "Operativa", rango: "45 – 64", hasta: 64 },
-  { nivel: "Estructurada", rango: "65 – 84", hasta: 84 },
-  { nivel: "Ecosistémica", rango: "85 – 100", hasta: 100 },
+  {
+    nivel: "Reactiva",
+    rango: "menor a 45",
+    desde: 25,
+    hasta: 45,
+    color: "#BE1E2D",
+    descripcion: "La innovación ocurre de forma aislada y sin estructura clara.",
+  },
+  {
+    nivel: "Operativa",
+    rango: "45 a menor de 65",
+    desde: 45,
+    hasta: 65,
+    color: "#FF8C12",
+    descripcion:
+      "Existen iniciativas y capacidades parciales, pero aún sin integración estratégica.",
+  },
+  {
+    nivel: "Estructurada",
+    rango: "65 a menor de 85",
+    desde: 65,
+    hasta: 85,
+    color: "#00344C",
+    descripcion:
+      "La innovación comienza a gestionarse de forma consistente y alineada al negocio.",
+  },
+  {
+    nivel: "Ecosistémica",
+    rango: "85 o más",
+    desde: 85,
+    hasta: 100,
+    color: "#425051",
+    descripcion:
+      "La organización cuenta con un sistema de innovación conectado, escalable y estratégico.",
+  },
 ];
 
-export interface ArquetipoInfo {
+export const PESOS_INFO: Record<string, string> = {
+  cultura: "14 %",
+  equipos: "12 %",
+  proyectos: "22 %",
+  toma_decisiones: "18 %",
+  colaboracion_externa: "12 %",
+  estrategia_portafolio: "22 %",
+};
+
+export interface PatronInfo {
   orden: number;
   nombre: string;
   condicion: string;
@@ -49,80 +92,89 @@ export interface ArquetipoInfo {
   intervencion: string;
 }
 
-export const ARQUETIPOS_INFO: ArquetipoInfo[] = [
+export const PATRONES_INFO: PatronInfo[] = [
   {
     orden: 1,
-    nombre: "Innovación Bloqueada",
-    condicion: "La Toma de Decisiones es la dimensión más baja.",
-    diagnostico:
-      "La empresa cuenta con condiciones parciales para innovar, pero la " +
-      "toma de decisiones limita la velocidad y continuidad de las " +
-      "iniciativas.",
-    riesgo:
-      "La innovación puede quedar atrapada en aprobaciones, burocracia o " +
-      "falta de priorización.",
+    nombre: "Innovación Incipiente",
+    condicion: "Ninguna dimensión llega a 2.0.",
+    diagnostico: "Aún no hay un sistema de innovación en marcha.",
+    riesgo: "Esfuerzos aislados que no tienen continuidad.",
     intervencion:
-      "Rediseñar la gobernanza de innovación, definir criterios de " +
-      "priorización y establecer ciclos rápidos de decisión.",
+      "Sensibilizar a la dirección, nombrar responsables y lograr una primera victoria concreta.",
   },
   {
     orden: 2,
-    nombre: "Innovación Operativa",
+    nombre: "Innovación Bloqueada",
     condicion:
-      "Proyectos y Equipos altos, pero Estrategia & Portafolio débil.",
+      "Toma de decisiones < 2.5, a no más de 0.5 de la dimensión más baja, y el promedio del resto la supera en 0.8 o más.",
     diagnostico:
-      "La empresa ejecuta iniciativas y moviliza equipos, pero aún " +
-      "necesita mayor dirección estratégica y lógica de portafolio.",
-    riesgo:
-      "Puede haber esfuerzo e inversión dispersa, sin foco claro ni " +
-      "escalabilidad.",
+      "Tienes condiciones para innovar, pero la toma de decisiones es el cuello de botella.",
+    riesgo: "Las iniciativas se traban en aprobaciones y prioridades poco claras.",
     intervencion:
-      "Diseñar un portafolio de innovación, conectar proyectos con " +
-      "prioridades estratégicas y definir métricas de impacto.",
+      "Definir criterios de priorización y acortar los tiempos de decisión para pilotos.",
   },
   {
     orden: 3,
     nombre: "Innovación Discursiva",
-    condicion: "Cultura y Estrategia altas, Proyectos bajo y con brecha amplia.",
+    condicion:
+      "Cultura ≥ 3.2, Estrategia & Portafolio ≥ 3.2, Proyectos < 2.8 y brecha ≥ 1.0.",
     diagnostico:
-      "Existe una narrativa favorable hacia la innovación, pero todavía " +
-      "no se traduce en proyectos, pilotos o aprendizajes sistemáticos.",
-    riesgo:
-      "La innovación puede quedarse como discurso estratégico sin impacto " +
-      "visible en el negocio.",
+      "Se habla y se valora la innovación, pero no se traduce en proyectos.",
+    riesgo: "Quedarse en el discurso, sin impacto visible.",
     intervencion:
-      "Construir un pipeline de iniciativas, lanzar pilotos de baja " +
-      "complejidad y medir aprendizajes tempranos.",
+      "Armar un pipeline de pilotos de baja complejidad y medir aprendizajes.",
   },
   {
     orden: 4,
-    nombre: "Innovación Ecosistémica Emergente",
-    condicion:
-      "Colaboración Externa y Estrategia altas, sin bloqueadores activos.",
+    nombre: "Innovación Operativa",
+    condicion: "Proyectos ≥ 3.0, Equipos ≥ 3.0 y Estrategia & Portafolio < 2.8.",
     diagnostico:
-      "La empresa muestra señales de un sistema de innovación conectado " +
-      "con la estrategia y con actores externos del ecosistema.",
-    riesgo:
-      "El principal riesgo es no capturar todo el valor por falta de " +
-      "escalamiento o gestión sistemática del portafolio.",
+      "Ejecutas iniciativas y mueves equipos, pero sin rumbo estratégico.",
+    riesgo: "Esfuerzo e inversión dispersos, sin foco ni escala.",
     intervencion:
-      "Escalar mecanismos de innovación abierta, fortalecer alianzas " +
-      "estratégicas y explorar modelos como venture clienting o pilotos " +
-      "con startups.",
+      "Conectar los proyectos con las prioridades del negocio y definir métricas de impacto.",
   },
   {
     orden: 5,
-    nombre: "Innovación en Transición",
-    condicion: "Arquetipo por defecto si no aplica ninguna condición anterior.",
+    nombre: "Innovación Ecosistémica Emergente",
+    condicion:
+      "Colaboración externa ≥ 3.4, Estrategia & Portafolio ≥ 3.2, brecha ≤ 0.6 y ninguna dimensión < 2.0.",
     diagnostico:
-      "La empresa muestra avances parciales, pero todavía no presenta un " +
-      "patrón dominante claro de madurez en innovación.",
+      "La innovación funciona ligada a la estrategia y a actores externos.",
     riesgo:
-      "El riesgo es avanzar de forma fragmentada, sin una prioridad clara " +
-      "de intervención.",
+      "No capturar todo el valor por falta de escala o gestión del portafolio.",
     intervencion:
-      "Identificar la dimensión crítica, ordenar capacidades internas y " +
-      "definir una hoja de ruta de innovación priorizada.",
+      "Escalar la innovación abierta y fortalecer las alianzas más productivas.",
+  },
+  {
+    orden: 6,
+    nombre: "Innovación Consolidada",
+    condicion:
+      "Promedio simple de las 6 dimensiones ≥ 3.0, brecha ≤ 1.0 y ninguna dimensión < 2.0.",
+    diagnostico:
+      "Sistema de innovación sólido y equilibrado en todas las capacidades.",
+    riesgo: "Acomodarte en el nivel actual y no dar el siguiente salto.",
+    intervencion:
+      "Abrir la innovación al ecosistema y explorar nuevos modelos de negocio.",
+  },
+  {
+    orden: 7,
+    nombre: "Innovación Desbalanceada",
+    condicion: "Al menos una dimensión ≥ 3.0 y al menos una < 2.0.",
+    diagnostico:
+      "Capacidades muy desiguales: fortalezas reales junto a vacíos críticos.",
+    riesgo: "Lo fuerte no rinde del todo porque lo débil lo frena.",
+    intervencion:
+      "Nivelar las áreas rezagadas para que las fortalezas sostengan al conjunto.",
+  },
+  {
+    orden: 8,
+    nombre: "Innovación en Transición",
+    condicion: "Patrón por defecto si no se cumple ninguna condición anterior.",
+    diagnostico: "Perfil intermedio, sin una sola historia que lo explique.",
+    riesgo: "Avanzar fragmentado, sin una prioridad clara.",
+    intervencion:
+      "Elegir la dimensión más crítica y ordenar una hoja de ruta por prioridades.",
   },
 ];
 
@@ -159,11 +211,12 @@ export const PLAYBOOK_QUICK_WINS: Record<string, string[]> = {
   ],
 };
 
+// Valores alcanzables (multiplos de 1/3), ficticios.
 export const PERFIL_EJEMPLO_RADAR: Record<string, number> = {
-  cultura: 3.3,
-  equipos: 2.7,
-  proyectos: 2.0,
-  toma_decisiones: 2.3,
-  colaboracion_externa: 3.0,
-  estrategia_portafolio: 3.6,
+  cultura: 10 / 3,
+  equipos: 8 / 3,
+  proyectos: 2,
+  toma_decisiones: 7 / 3,
+  colaboracion_externa: 3,
+  estrategia_portafolio: 11 / 3,
 };

@@ -78,6 +78,8 @@ skills-lock.json
 
 # Documentacion interna (no publica)
 *.md
+# Excepcion: documento metodologico de entrega
+!docs/METODOLOGIA.md
 
 # Firebase Hosting cache
 .firebase-hosting-cache

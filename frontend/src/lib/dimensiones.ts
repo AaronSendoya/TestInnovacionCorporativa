@@ -7,9 +7,10 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { DiagnosticoAdmin } from "@/services/adminDiagnosticos";
+import type { ClaveDimension } from "@/lib/diagnosticoContrato";
+import type { RegistroDiagnostico } from "@/lib/registrosDiagnostico";
 
-export const ORDEN_DIMENSIONES = [
+export const ORDEN_DIMENSIONES: ClaveDimension[] = [
   "cultura",
   "equipos",
   "proyectos",
@@ -45,6 +46,7 @@ export const ROL_DIMENSION: Record<string, string> = {
   estrategia_portafolio: "Da dirección y propósito a la innovación",
 };
 
+// Colores por banda de dimension (Bajo / Medio / Alto).
 export const COLOR_NIVEL: Record<string, string> = {
   Alto: "#00344C",
   Medio: "#FF8C12",
@@ -55,12 +57,6 @@ export const CLASES_BADGE_NIVEL: Record<string, string> = {
   Alto: "bg-azul/10 text-azul",
   Medio: "bg-naranja/10 text-naranja",
   Bajo: "bg-rojo-oscuro/10 text-rojo-oscuro",
-};
-
-export const SEMAFORO_COLOR: Record<string, string> = {
-  Alto: "#16a34a",
-  Medio: "#f59e0b",
-  Bajo: "#ef4444",
 };
 
 // Une las etiquetas de una o mas dimensiones (empates) en un texto legible:
@@ -87,22 +83,7 @@ export const PALETA_ACENTOS: AcentoColor[] = [
   { bg: "bg-rojo-oscuro", text: "text-rojo-oscuro", tint: "bg-rojo-oscuro/10", hex: "#BE1E2D" },
 ];
 
-export function nivelDeScoreTotal(score: number): string {
-  if (score >= 75) return "Alto";
-  if (score >= 50) return "Medio";
-  return "Bajo";
-}
-
-// Mismos umbrales que nivelDeScore en lib/server/diagnosticoEngine.ts, para
-// escala 1-4 por dimension. Se duplica aqui (solo bucketing de presentacion,
-// no calculo de dominio) porque ese modulo es server-only.
-export function nivelDeScoreDimension(score: number): string {
-  if (score >= 3) return "Alto";
-  if (score >= 2) return "Medio";
-  return "Bajo";
-}
-
-export function sectorDe(registro: DiagnosticoAdmin): string | undefined {
+export function sectorDe(registro: RegistroDiagnostico): string | undefined {
   return registro.empresa?.sector === "Otro"
     ? registro.empresa?.sector_otro
     : registro.empresa?.sector;

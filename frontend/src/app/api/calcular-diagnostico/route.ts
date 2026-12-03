@@ -3,15 +3,13 @@ import { dbAdmin } from "@/lib/server/firebaseAdmin";
 import { verificarAppCheck } from "@/lib/server/verificarAppCheck";
 import { ErrorHttp } from "@/lib/server/httpError";
 import {
-  DIMENSIONES_PREGUNTAS,
-  PLAYBOOK_INTERVENCIONES,
-  calcularVariablesDerivadas,
+  calcularDiagnostico,
   esObjetoValido,
-  nivelDeScore,
-  resolverArquetipo,
-  resolverNivelInnovacion,
+  sanearEmpresa,
+  sanearPerfil,
   validarPayload,
 } from "@/lib/server/diagnosticoEngine";
+import type { RespuestasDiagnostico } from "@/lib/diagnosticoContrato";
 
 export async function POST(request: Request) {
   try {
@@ -37,56 +35,29 @@ export async function POST(request: Request) {
       return Response.json({ error: errorValidacion }, { status: 400 });
     }
 
-    const respuestasTyped = respuestas as Record<string, number[]>;
-    const variablesDerivadas = calcularVariablesDerivadas(respuestasTyped);
-    const { scores, brecha, dimension_critica } = variablesDerivadas;
-
-    const dimensionesArray = Object.values(scores);
-    const sumaDimensiones = dimensionesArray.reduce((a, b) => a + b, 0);
-    const scorePonderado = parseFloat(
-      (sumaDimensiones / (dimensionesArray.length || 1)).toFixed(2)
-    );
-    const score0a100 = parseFloat(((scorePonderado / 4.0) * 100).toFixed(2));
-
-    const dimensionCritica = dimension_critica[0];
-    const arquetipoInfo = resolverArquetipo(variablesDerivadas);
-    const nivelInnovacion = resolverNivelInnovacion(scores);
-    const quickWins = PLAYBOOK_INTERVENCIONES[dimensionCritica] || [];
-
-    const nivelesPorDimension: Record<string, string> = {};
-    for (const [dimension, val] of Object.entries(scores)) {
-      nivelesPorDimension[dimension] = nivelDeScore(val);
-    }
-
-    const resultadoFinal = {
-      perfil,
-      empresa,
-      scoresPorDimension: scores,
-      nivelesPorDimension,
-      scorePonderado,
-      scoreTotal100: score0a100,
-      dimensionCritica,
-      dimensionesCriticas: dimension_critica,
-      nivelInnovacion,
-      brecha,
-      arquetipo: arquetipoInfo.arquetipo,
-      diagnostico: arquetipoInfo.diagnostico,
-      riesgo: arquetipoInfo.riesgo,
-      intervencion: arquetipoInfo.intervencion,
-      quickWins,
-      playbookPorDimension: PLAYBOOK_INTERVENCIONES,
-      creadoEn: FieldValue.serverTimestamp(),
+    const resultado = calcularDiagnostico(respuestas as RespuestasDiagnostico);
+    // Las 18 respuestas originales no se persisten en v4: no hay autorizacion institucional para conservarlas.
+    const documento = {
+      versionMetodologia: resultado.versionMetodologia,
+      perfil: sanearPerfil(perfil as Record<string, unknown>),
+      empresa: sanearEmpresa(empresa as Record<string, unknown>),
+      resultado,
     };
 
-    const docRef = await dbAdmin.collection("diagnosticos").add(resultadoFinal);
+    const docRef = await dbAdmin
+      .collection("diagnosticos")
+      .add({ ...documento, creadoEn: FieldValue.serverTimestamp() });
 
     return Response.json({
       id: docRef.id,
-      ...resultadoFinal,
+      ...documento,
       creadoEn: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("Error al procesar diagnóstico:", error);
+    console.error(
+      "Error al procesar diagnóstico:",
+      error instanceof Error ? error.message : "error desconocido"
+    );
     return Response.json(
       { error: "Fallo interno al evaluar respuestas." },
       { status: 500 }

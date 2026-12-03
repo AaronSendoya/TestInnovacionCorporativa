@@ -1,9 +1,10 @@
 import { auth } from "@/lib/firebase";
-import type { DiagnosticoResultado } from "@/services/diagnostico";
+import {
+  normalizarRegistro,
+  type RegistroDiagnostico,
+} from "@/lib/registrosDiagnostico";
 
-export interface DiagnosticoAdmin extends DiagnosticoResultado {
-  creadoEn: string | null;
-}
+export type DiagnosticoAdmin = RegistroDiagnostico;
 
 export interface PaginaDiagnosticos {
   diagnosticos: DiagnosticoAdmin[];
@@ -69,7 +70,9 @@ export async function obtenerDiagnosticos({
 
   const datos = await response.json().catch(() => null);
   return {
-    diagnosticos: Array.isArray(datos?.diagnosticos) ? datos.diagnosticos : [],
+    diagnosticos: Array.isArray(datos?.diagnosticos)
+      ? datos.diagnosticos.map(normalizarRegistro)
+      : [],
     hasMore: Boolean(datos?.hasMore),
     total: Number(datos?.total) || 0,
     pagina: Number(datos?.pagina) || 1,

@@ -26,12 +26,22 @@ import {
   ROL_DIMENSION,
 } from "@/lib/dimensiones";
 import {
-  ARQUETIPOS_INFO,
   NIVELES_DIMENSION,
   NIVELES_INNOVACION,
+  PATRONES_INFO,
   PERFIL_EJEMPLO_RADAR,
+  PESOS_INFO,
   PLAYBOOK_QUICK_WINS,
 } from "@/lib/ayudaContenido";
+
+function Paso({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <li className="list-decimal">
+      <span className="font-semibold text-gris-oscuro">{titulo}</span>{" "}
+      {children}
+    </li>
+  );
+}
 
 interface TarjetaProps {
   titulo: string;
@@ -57,12 +67,21 @@ function Tarjeta({ titulo, icono: Icono, children }: TarjetaProps) {
 
 interface Tramo {
   etiqueta: string;
+  rango: string;
   desde: number;
   hasta: number;
   color: string;
 }
 
-function BarraEscalonada({ tramos, max }: { tramos: Tramo[]; max: number }) {
+function BarraEscalonada({
+  tramos,
+  min,
+  max,
+}: {
+  tramos: Tramo[];
+  min: number;
+  max: number;
+}) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex h-4 w-full overflow-hidden rounded-full bg-off-white">
@@ -70,10 +89,10 @@ function BarraEscalonada({ tramos, max }: { tramos: Tramo[]; max: number }) {
           <div
             key={tramo.etiqueta}
             style={{
-              width: `${((tramo.hasta - tramo.desde) / max) * 100}%`,
+              width: `${((tramo.hasta - tramo.desde) / (max - min)) * 100}%`,
               backgroundColor: tramo.color,
             }}
-            title={`${tramo.etiqueta}: ${tramo.desde}–${tramo.hasta}`}
+            title={`${tramo.etiqueta}: ${tramo.rango}`}
           />
         ))}
       </div>
@@ -86,9 +105,7 @@ function BarraEscalonada({ tramos, max }: { tramos: Tramo[]; max: number }) {
               aria-hidden="true"
             />
             <span className="font-medium text-gris-oscuro">{tramo.etiqueta}</span>
-            <span className="text-gris-medio">
-              {tramo.desde}–{tramo.hasta}
-            </span>
+            <span className="text-gris-medio">{tramo.rango}</span>
           </div>
         ))}
       </div>
@@ -109,9 +126,9 @@ export default function AyudaGuia() {
           Guía de interpretación del diagnóstico
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-gris-medio">
-          Referencia completa de la metodología, las dimensiones, los
-          arquetipos y los umbrales que usa el motor de diagnóstico para
-          calificar la madurez de innovación de una empresa.
+          Referencia de la metodología v4, las dimensiones, los patrones y
+          los umbrales que usa el motor de diagnóstico para calificar la
+          madurez de innovación de una empresa.
         </p>
       </div>
 
@@ -123,48 +140,78 @@ export default function AyudaGuia() {
             sistemática).
           </p>
           <ol className="flex flex-col gap-2 pl-4">
-            <li className="list-decimal">
-              <span className="font-semibold text-gris-oscuro">
-                Score por dimensión:
-              </span>{" "}
-              promedio simple de las 3 respuestas de esa dimensión (escala
-              1.0–4.0).
-            </li>
-            <li className="list-decimal">
-              <span className="font-semibold text-gris-oscuro">
-                Score ponderado:
-              </span>{" "}
-              promedio de los puntajes finales de las 6 dimensiones (escala
-              1.0–4.0).
-            </li>
-            <li className="list-decimal">
-              <span className="font-semibold text-gris-oscuro">
-                Score de madurez (0–100):
-              </span>{" "}
-              conversión directa del score ponderado a base 100 — (score
-              ponderado / 4.0) × 100.
-            </li>
-            <li className="list-decimal">
-              <span className="font-semibold text-gris-oscuro">
-                Dimensión crítica:
-              </span>{" "}
-              la dimensión con el score más bajo; determina el arquetipo y los
-              Quick Wins sugeridos.
-            </li>
+            <Paso titulo="Puntaje por dimensión:">
+              promedio de exactamente 3 respuestas enteras de 1 a 4 (escala
+              1.0–4.0). Un cuestionario incompleto se rechaza; no se calculan
+              promedios parciales.
+            </Paso>
+            <Paso titulo="Ponderado:">
+              suma de cada puntaje por su peso (escala 1.0–4.0).
+            </Paso>
+            <Paso titulo="Índice de madurez:">
+              ponderado × 25 (escala 25–100). Se calcula con precisión completa
+              y se presenta con 1 decimal; los puntajes por dimensión, con 2.
+            </Paso>
+            <Paso titulo="Bandas por dimensión:">
+              Bajo (&lt;2.0), Medio (2.0 a &lt;3.0) y Alto (≥3.0). Cada banda
+              tiene una acción sugerida por dimensión. Una dimensión en banda
+              Bajo es un bloqueador activo.
+            </Paso>
+            <Paso titulo="Dimensión crítica:">
+              la de menor puntaje. Si hay empate, todas las empatadas son
+              críticas y cada una recibe su acción inmediata. Cuando se
+              necesita una sola (dimensión principal), se usa la primera en el
+              orden Cultura, Equipos, Proyectos, Toma de decisiones,
+              Colaboración externa, Estrategia &amp; Portafolio. La segunda
+              prioridad es la siguiente dimensión más baja según ese mismo
+              orden, sin repetir acciones.
+            </Paso>
+            <Paso titulo="Fortalezas:">
+              dimensiones con puntaje ≥3.0 (fortaleza consolidada). Si ninguna
+              llega, se reporta la más alta como fortaleza relativa, indicada
+              como tal. Una dimensión que es oportunidad prioritaria nunca se
+              presenta además como fortaleza.
+            </Paso>
           </ol>
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gris-verde">
-              Escala del score de madurez (0–100)
-            </p>
-            <BarraEscalonada
-              max={100}
-              tramos={[
-                { etiqueta: "Bajo", desde: 0, hasta: 49, color: "#BE1E2D" },
-                { etiqueta: "Medio", desde: 50, hasta: 74, color: "#FF8C12" },
-                { etiqueta: "Alto", desde: 75, hasta: 100, color: "#00344C" },
-              ]}
-            />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {ORDEN_DIMENSIONES.map((clave) => (
+              <div
+                key={clave}
+                className="flex items-center justify-between gap-2 rounded-lg bg-off-white px-3 py-2 text-xs"
+              >
+                <span className="text-gris-oscuro">
+                  {ETIQUETAS_DIMENSION[clave]}
+                </span>
+                <span className="font-semibold text-gris-oscuro">
+                  {PESOS_INFO[clave]}
+                </span>
+              </div>
+            ))}
           </div>
+          <p className="rounded-lg bg-off-white px-3 py-2 text-xs">
+            <span className="font-semibold text-gris-oscuro">
+              Semáforo global:
+            </span>{" "}
+            según el puntaje ponderado (1–4): Rojo menor a 2.0, Amarillo desde
+            2.0 y menor a 3.0, Verde desde 3.0.
+          </p>
+          <p className="rounded-lg bg-off-white px-3 py-2 text-xs">
+            <span className="font-semibold text-gris-oscuro">
+              Datos guardados:
+            </span>{" "}
+            por decisión institucional, no se conservan las 18 respuestas
+            originales; se guardan los puntajes por dimensión y el resultado
+            calculado.
+          </p>
+          <p className="rounded-lg bg-off-white px-3 py-2 text-xs">
+            <span className="font-semibold text-gris-oscuro">
+              Versión de metodología:
+            </span>{" "}
+            cada diagnóstico guarda la versión con que se calculó. Los
+            registros anteriores a la v4 se marcan como «Anterior», se
+            conservan tal como se calcularon, no se recalculan y se excluyen
+            de los agregados del resumen.
+          </p>
         </div>
       </Tarjeta>
 
@@ -215,7 +262,8 @@ export default function AyudaGuia() {
                   tick={<RadarTickDimension />}
                 />
                 <PolarRadiusAxis
-                  domain={[0, 4]}
+                  domain={[1, 4]}
+                  ticks={[1, 2, 3, 4]}
                   tick={{ fill: "#676E69", fontSize: 10 }}
                 />
                 <Radar
@@ -254,52 +302,50 @@ export default function AyudaGuia() {
         </div>
       </Tarjeta>
 
-      <Tarjeta titulo="Nivel de innovación" icono={TrendingUp}>
+      <Tarjeta titulo="Nivel de madurez" icono={TrendingUp}>
         <p className="mb-4 text-sm text-gris-medio">
-          Etiqueta cualitativa del score de madurez (0–100), independiente del
-          arquetipo, usada para comunicar el resultado de forma simple.
+          Se asigna según el índice (25–100), independiente del patrón.
         </p>
         <BarraEscalonada
+          min={25}
           max={100}
-          tramos={[
-            { etiqueta: "Reactiva", desde: 0, hasta: 44, color: "#BE1E2D" },
-            { etiqueta: "Operativa", desde: 45, hasta: 64, color: "#FF8C12" },
-            {
-              etiqueta: "Estructurada",
-              desde: 65,
-              hasta: 84,
-              color: "#00344C",
-            },
-            {
-              etiqueta: "Ecosistémica",
-              desde: 85,
-              hasta: 100,
-              color: "#425051",
-            },
-          ]}
+          tramos={NIVELES_INNOVACION.map((nivel) => ({
+            etiqueta: nivel.nivel,
+            rango: nivel.rango,
+            desde: nivel.desde,
+            hasta: nivel.hasta,
+            color: nivel.color,
+          }))}
         />
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {NIVELES_INNOVACION.map((nivel) => (
             <div
               key={nivel.nivel}
-              className="rounded-lg border border-gris-verde/30 px-3 py-2 text-center"
+              className="rounded-lg border border-gris-verde/30 px-3 py-2"
             >
               <p className="text-xs font-semibold text-gris-oscuro">
-                {nivel.nivel}
+                {nivel.nivel}{" "}
+                <span className="font-normal text-gris-medio">
+                  ({nivel.rango})
+                </span>
               </p>
-              <p className="text-[11px] text-gris-medio">{nivel.rango}</p>
+              <p className="mt-1 text-[11px] text-gris-medio">
+                {nivel.descripcion}
+              </p>
             </div>
           ))}
         </div>
       </Tarjeta>
 
-      <Tarjeta titulo="Arquetipos de innovación" icono={Compass}>
+      <Tarjeta titulo="Patrones de innovación" icono={Compass}>
         <p className="mb-4 text-sm text-gris-medio">
-          El backend evalúa estas condiciones en orden estricto: la primera
-          que se cumple determina el arquetipo, sin evaluar las siguientes.
+          El backend evalúa estas condiciones en orden estricto sobre los
+          puntajes por dimensión: la primera que se cumple determina el
+          patrón. La brecha es la diferencia entre la dimensión más alta y la
+          más baja.
         </p>
         <div className="flex flex-col gap-3">
-          {ARQUETIPOS_INFO.map((arquetipo) => (
+          {PATRONES_INFO.map((arquetipo) => (
             <div
               key={arquetipo.nombre}
               className="rounded-xl border border-gris-verde/30 bg-off-white p-4"
@@ -346,8 +392,10 @@ export default function AyudaGuia() {
 
       <Tarjeta titulo="Dimensión crítica y Quick Wins" icono={Wrench}>
         <p className="mb-4 text-sm text-gris-medio">
-          El sistema sugiere un plan de acción según cuál dimensión obtuvo el
-          score más bajo (la dimensión crítica).
+          Quick Wins de cada dimensión. Los resultados proponen como
+          acciones inmediatas el primero de cada dimensión crítica y, a corto
+          plazo, el segundo y tercero de la dimensión principal más uno de la
+          siguiente oportunidad.
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ORDEN_DIMENSIONES.map((clave) => {

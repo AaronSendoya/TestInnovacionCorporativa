@@ -1,5 +1,11 @@
 import { getToken } from "firebase/app-check";
 import { appCheck } from "@/lib/firebase";
+import type {
+  RespuestasDiagnostico,
+  ResultadoDiagnostico,
+} from "@/lib/diagnosticoContrato";
+
+export type { RespuestasDiagnostico, ResultadoDiagnostico };
 
 export interface PerfilDiagnostico {
   nombre: string;
@@ -18,15 +24,6 @@ export interface EmpresaDiagnostico {
   focos: string[];
 }
 
-export interface RespuestasDiagnostico {
-  cultura: number[];
-  equipos: number[];
-  proyectos: number[];
-  toma_decisiones: number[];
-  colaboracion_externa: number[];
-  estrategia_portafolio: number[];
-}
-
 export interface DiagnosticoPayload {
   perfil: PerfilDiagnostico;
   empresa: EmpresaDiagnostico;
@@ -35,22 +32,11 @@ export interface DiagnosticoPayload {
 
 export interface DiagnosticoResultado {
   id: string;
+  creadoEn: string;
+  versionMetodologia: string;
   perfil: PerfilDiagnostico;
   empresa: EmpresaDiagnostico;
-  scoresPorDimension: Record<string, number>;
-  nivelesPorDimension: Record<string, string>;
-  scorePonderado: number;
-  scoreTotal100: number;
-  dimensionCritica: string;
-  dimensionesCriticas?: string[];
-  nivelInnovacion: string;
-  brecha: number;
-  arquetipo: string;
-  diagnostico: string;
-  riesgo: string;
-  intervencion: string;
-  quickWins: string[];
-  playbookPorDimension: Record<string, string[]>;
+  resultado: ResultadoDiagnostico;
 }
 
 export async function enviarDiagnostico(
