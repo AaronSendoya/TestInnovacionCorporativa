@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import clsx from "clsx";
 import {
+  AlertTriangle,
   Building2,
   ClipboardList,
   FileSpreadsheet,
@@ -87,6 +90,8 @@ export default function AdminSidebar({
   onCerrarMovil,
   onCerrarSesion,
 }: AdminSidebarProps) {
+  const [confirmandoSalida, setConfirmandoSalida] = useState(false);
+
   return (
     <>
       {abierto && (
@@ -196,7 +201,7 @@ export default function AdminSidebar({
         <div className="shrink-0 border-t border-gris-verde/30 p-3">
           <button
             type="button"
-            onClick={onCerrarSesion}
+            onClick={() => setConfirmandoSalida(true)}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gris-medio transition-colors duration-150 hover:bg-rojo-oscuro/10 hover:text-rojo-oscuro"
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -204,6 +209,62 @@ export default function AdminSidebar({
           </button>
         </div>
       </aside>
+
+      {confirmandoSalida &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-gris-oscuro/55 p-4"
+            onClick={() => setConfirmandoSalida(false)}
+          >
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="titulo-cerrar-sesion"
+              className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-6"
+              onClick={(evento) => evento.stopPropagation()}
+            >
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rojo-oscuro/10 text-rojo-oscuro">
+                  <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="titulo-cerrar-sesion"
+                    className="font-heading text-lg text-gris-oscuro"
+                  >
+                    Cerrar sesión
+                  </h2>
+                  <p className="mt-1 text-sm text-gris-medio">
+                    Saldrás del panel administrativo y tendrás que iniciar
+                    sesión de nuevo para volver a entrar.
+                  </p>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmandoSalida(false)}
+                  className="rounded-full border border-gris-medio px-4 py-2 text-sm font-medium text-gris-oscuro transition-colors hover:bg-gris-verde/10"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => {
+                    setConfirmandoSalida(false);
+                    onCerrarSesion();
+                  }}
+                  className="flex items-center gap-2 rounded-full bg-rojo-oscuro px-4 py-2 text-sm font-medium text-off-white transition-opacity hover:opacity-90"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Cerrar sesión
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
